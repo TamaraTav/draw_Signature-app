@@ -1,109 +1,80 @@
-import {
-	useEffect,
-	useRef,
-} from "react";
+import { useEffect, useRef } from "react";
 import "./App.css";
 
 function App() {
-	const canvasRef =
-		useRef<HTMLCanvasElement | null>(
-			null
-		);
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
-	useEffect(() => {
-		const canvas = canvasRef.current;
-		const ctx =
-			canvas?.getContext("2d");
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    const ctx = canvas?.getContext("2d");
 
-		const savedImage =
-			localStorage.getItem(
-				"savedDrawing"
-			);
-		if (savedImage && ctx) {
-			const img = new Image();
-			img.onload = () => {
-				ctx.drawImage(img, 0, 0);
-			};
-			img.src = savedImage;
-		}
+    const savedImage = localStorage.getItem("savedDrawing");
+    if (savedImage && ctx) {
+      const img = new Image();
+      img.onload = () => {
+        ctx.drawImage(img, 0, 0);
+      };
+      img.src = savedImage;
+    }
 
-		let drawing = false;
+    let drawing = false;
 
-		const startDrawing = () => {
-			drawing = true;
-		};
+    const startDrawing = () => {
+      drawing = true;
+    };
 
-		const stopDrawing = () => {
-			drawing = false;
-			ctx?.beginPath();
-			// იმისთვის რომ დახატული შეინახოს localStorage-ში
-			// const dataURL =
-			// 	canvas?.toDataURL();
-			// localStorage.setItem(
-			// 	"savedDrawing",
-			// 	dataURL || ""
-			// );
-		};
+    const stopDrawing = () => {
+      drawing = false;
+      ctx?.beginPath();
+      // იმისთვის რომ დახატული შეინახოს localStorage-ში
+      // const dataURL =
+      // 	canvas?.toDataURL();
+      // localStorage.setItem(
+      // 	"savedDrawing",
+      // 	dataURL || ""
+      // );
+    };
 
-		const draw = (e: MouseEvent) => {
-			if (!drawing || !ctx) return;
+    const draw = (e: MouseEvent) => {
+      if (!drawing || !ctx || !canvas) return;
 
-			ctx.lineWidth = 5;
-			ctx.lineCap = "round";
-			ctx.strokeStyle = "black";
+      // getBoundingClientRect() გამოყენებით ზუსტი კოორდინატებისთვის
+      const rect = canvas.getBoundingClientRect();
+      const x = e.clientX - rect.left;
+      const y = e.clientY - rect.top;
 
-			ctx.lineTo(
-				e.clientX - canvas?.offsetLeft!,
-				e.clientY - canvas?.offsetTop!
-			);
-			ctx.stroke();
-			ctx.moveTo(
-				e.clientX - canvas?.offsetLeft!,
-				e.clientY - canvas?.offsetTop!
-			);
-		};
+      ctx.lineWidth = 5;
+      ctx.lineCap = "round";
+      ctx.strokeStyle = "black";
 
-		canvas?.addEventListener(
-			"mousedown",
-			startDrawing
-		);
-		canvas?.addEventListener(
-			"mouseup",
-			stopDrawing
-		);
-		canvas?.addEventListener(
-			"mousemove",
-			draw
-		);
+      ctx.lineTo(x, y);
+      ctx.stroke();
+      ctx.moveTo(x, y);
+    };
 
-		return () => {
-			canvas?.removeEventListener(
-				"mousedown",
-				startDrawing
-			);
-			canvas?.removeEventListener(
-				"mouseup",
-				stopDrawing
-			);
-			canvas?.removeEventListener(
-				"mousemove",
-				draw
-			);
-		};
-	}, []);
-	return (
-		<>
-			<canvas
-				ref={canvasRef}
-				width={500}
-				height={300}
-				style={{
-					border: "1px solid black",
-					backgroundColor: "white",
-				}}
-			/>
-		</>
-	);
+    canvas?.addEventListener("mousedown", startDrawing);
+    canvas?.addEventListener("mouseup", stopDrawing);
+    canvas?.addEventListener("mousemove", draw);
+
+    return () => {
+      canvas?.removeEventListener("mousedown", startDrawing);
+      canvas?.removeEventListener("mouseup", stopDrawing);
+      canvas?.removeEventListener("mousemove", draw);
+    };
+  }, []);
+  return (
+    <>
+      <canvas
+        ref={canvasRef}
+        width={500}
+        height={300}
+        style={{
+          border: "1px solid black",
+          backgroundColor: "white",
+        }}
+      />
+    </>
+  );
 }
 
 export default App;
